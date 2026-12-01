@@ -1,0 +1,284 @@
+\section*{Datový soubor}
+Analyzována je síť \textbf{fb-pages-sport} z Network Data Repository
+(\url{https://networkrepository.com/fb-pages-sport.php}), kategorie \emph{Facebook pages}.
+Původním zdrojem je datová sada GEMSEC (podmnožina „Athletes“). Autoři v listopadu 2017 sesbírali veřejně
+dostupné údaje o \textbf{ověřených stránkách na Facebooku} z několika kategorií a pro každou kategorii vytvořili
+síť, ve které jsou stránky spojeny, pokud se navzájem označily „To se mi líbí“. Tento projekt analyzuje
+kategorii sportovních stránek.
+\begin{itemize}
+  \item \textbf{Vrchol} = facebooková stránka (sportovec, tým, klub, liga, svaz, sportovní médium nebo značka).
+  \item \textbf{Hrana} = stránky se navzájem označily „To se mi líbí“. Síť je \textbf{neorientovaná a neohodnocená}.
+\end{itemize}
+Síť se sestavuje ze souboru hran \texttt{fb-pages-sport.edges} (86~858 dvojic vrcholů).
+Soubor uzlů \texttt{fb-pages-sport.nodes} (sloupce \emph{id}, \emph{name}, \emph{new\_id}) slouží jen
+k pojmenování vrcholů, aby bylo možné výsledky interpretovat. Při předzpracování bylo odstraněno
+47 smyček (stránka „lajkující“ sama sebe), duplicitní hrany se nevyskytly.
+Dva vrcholy (5257 a 6441) nemají záznam v souboru uzlů, v síti jsou ponechány bez jména. Výsledná síť má
+\textbf{13~866 vrcholů a 86~811 hran}.
+
+
+\FloatBarrier
+\section*{Strukturní vlastnosti sítě (2a)}
+
+\subsection*{Počet vrcholů, hran a hustota (2a-i)}
+\begin{table}[H]
+  \centering
+  \caption{Základní globální vlastnosti.}
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{vlastnost} & \textbf{hodnota} \\
+    \midrule
+    Počet vrcholů & 13~866 \\
+    Počet hran & 86~811 \\
+    Hustota & $9{,}031\cdot 10^{-4}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Hustota $9{,}0 \cdot 10^{-4}$ znamená, že je propojeno méně než
+0,1~\% všech dvojic stránek, síť je tedy \textbf{velmi řídká}. Běžná stránka je průměrně spojena
+s 12,5 z 13~865 ostatních. To je u sociálních sítí běžné: stránka označí „To se mi líbí“
+jen u desítek jiných stránek.
+
+\subsection*{Stupně a jejich distribuce (2a-ii)}
+\begin{table}[H]
+  \centering
+  \caption{Statistiky stupňů.}
+  \begin{tabular}{lr}
+    \toprule
+    \textbf{vlastnost} & \textbf{hodnota} \\
+    \midrule
+    Minimální stupeň & 1 \\
+    Maximální stupeň & 468 \\
+    Průměrný stupeň & 12,52 \\
+    Medián stupně & 7 \\
+    Směrodatná odchylka stupně & 18,02 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Stupně jsou silně nerovnoměrné: medián je 7, průměr 12,5 a maximum 468, směrodatná odchylka (18,0) je větší než průměr. 1~240 stránek (8,9~\%) má jen jednoho souseda, zatímco 86 stránek má stupeň alespoň 100.
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/distribuce_stupnu.png}
+  \caption{Distribuce stupňů: histogram (lineární osy, oříznuto na $k \le 120$) a relativní četnost $P(k)$ v log-log měřítku.}
+\end{figure}
+
+V log-log grafu klesá $P(k)$ od $k \approx 10$ přibližně lineárně. Na distribuci můžeme pozorovat, že četnost vysokých stupňů pomalu klesá. Většina stránek má jen několik sousedů, ale vysoké stupně jsou
+stále dost časté, takže existují stránky se stupněm až čtyřicetkrát vyšším, než je průměr.
+
+Tyto huby jsou ligy a organizace (NBA 468, UFC 402, NFL 292, UEFA Champions League 260)
+a globální hvězdy (Cristiano Ronaldo 308, LeBron James 268, Leo Messi 234), které se
+vzájemně označují se stránkami svých klubů a hráčů.
+
+
+
+\subsection*{Centrality (2a-iii)}
+
+Byly spočítány čtyři normalizované centrality: stupňová, closeness, betweenness, eigenvector.
+
+
+\begin{table}[H]
+  \centering
+  \footnotesize\setlength{\tabcolsep}{3pt}
+  \caption{10 stránek s nejvyšší hodnotou každé centrality (v závorce hodnota).}
+  \begin{tabular}{>{\raggedleft}p{0.3cm}*{4}{>{\raggedright\arraybackslash}p{2.95cm}}}
+    \toprule
+    \textbf{\#} & \textbf{stupňová} & \textbf{closeness} & \textbf{betweenness} & \textbf{eigenvector} \\
+    \midrule
+    1 & NBA (0,034) & NBA (0,350) & NBA (0,057) & NBA (0,241) \\
+    2 & UFC (0,029) & Cristiano Ronaldo (0,345) & UFC (0,039) & LeBron James (0,167) \\
+    3 & Cristiano Ronaldo (0,022) & David Beckham (0,344) & Cristiano Ronaldo (0,034) & Kobe Bryant (0,155) \\
+    4 & NFL (0,021) & LeBron James (0,343) & NFL (0,029) & Kevin Durant (0,138) \\
+    5 & LeBron James (0,019) & Vernon Davis (0,343) & Paralympic Games (0,025) & Stephen Curry (0,126) \\
+    6 & UEFA Champions League (0,019) & Kobe Bryant (0,342) & Monster Energy (0,023) & Cristiano Ronaldo (0,122) \\
+    7 & John Doomsday Howard MMA (0,019) & Ivy Martin (0,340) & Team USA (0,023) & NBA Cares (0,118) \\
+    8 & Leo Messi (0,017) & Leo Messi (0,330) & UEFA Champions League (0,022) & Vernon Davis (0,105) \\
+    9 & Martyn Ashton (0,016) & Coby Miller, Olympian (0,330) & Vernon Davis (0,021) & Carmelo Anthony (0,105) \\
+    10 & Team USA (0,016) & NFL (0,330) & LeBron James (0,021) & Jamia Fields (0,105) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Ve všech čtyřech žebříčcích je na prvním místě NBA, pořadí se ale liší a každá centralita zachycuje jinou roli.
+
+\begin{itemize}
+  \item \textbf{Stupňová centralita} ukazuje popularitu: ligy (NBA, UFC, NFL, UEFA Champions League) a hvězdy (Ronaldo, LeBron James, Messi).
+  \item \textbf{Closeness} má úzký rozsah (0,12–0,35). Medián 0,237 odpovídá průměrné vzdálenosti asi 4,2 kroku, NBA (0,350) má k ostatním v průměru 2,9 kroku. I okrajové stránky jsou tedy jen několik kroků od středu sítě.
+  \item \textbf{Betweenness} je extrémně zešikmená (medián $2{,}5\cdot 10^{-5}$, maximum 0,057). Přes NBA vede 5,7~\% všech nejkratších cest. Do top 10 se dostávají i Paralympic Games a Monster Energy (sponzor adrenalinových sportů i motorsportu), které v top 10 podle stupně nejsou. Leží na rozhraní různých sportů, takže přes ně vedou cesty mezi nimi.
+  \item \textbf{Eigenvector} je soustředěna do basketbalového jádra (NBA, LeBron James, Kobe Bryant, Kevin Durant, Stephen Curry). Stránky hvězd NBA jsou navzájem hustě propojené a svou důležitost si vzájemně zesilují.
+\end{itemize}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.8\linewidth]{figures/distribuce_centralit.png}
+  \caption{Distribuce hodnot čtyř centralit (osa $y$ v logaritmickém měřítku).}
+\end{figure}
+
+Histogramy ukazují, že u stupňové, betweenness i eigenvector centrality má drtivá většina stránek hodnotu blízkou nule a jen několik desítek stránek vysoké hodnoty. Closeness je naopak rozložena přibližně symetricky kolem mediánu.
+
+
+
+\subsection*{Shlukovací koeficient a shlukovací efekt (2a-iv)}
+
+Průměrný shlukovací koeficient je 0,276: dva sousedé stejné stránky jsou spolu
+spojeni v 28~\% případů, zatímco dvě libovolné stránky jen v 0,09~\% (hustota). Stránky
+tedy tvoří husté skupinky, typicky spoluhráči nebo kluby jedné ligy. Část vrcholů má
+dokonce CC = 1 (pravý graf), jejich sousedé jsou propojeni všichni navzájem.
+
+
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/shlukovaci_efekt.png}
+  \caption{Vlevo shlukovací efekt -- průměrný CC vrcholů daného stupně $k$ (osa $x$ logaritmicky) s průměrným CC sítě (červeně) a hustotou sítě (oranžově). Vpravo histogram lokálních shlukovacích koeficientů vrcholů se stupněm $k \ge 2$.}
+\end{figure}
+
+Shlukovací efekt (levý graf): průměrný CC s rostoucím stupněm klesá, z 0,42 u
+stupně 2 na 0,01--0,04 u největších hubů (NBA 0,029). Malé stránky leží uvnitř hustých
+skupin (tým a jeho hráči), kdežto huby spojují mnoho skupin, které spolu jinak nesouvisí.
+
+
+
+
+\subsection*{Souvislost (2a-v)}
+Síť je souvislá: všech 13~866 vrcholů leží v jediné komponentě, distribuce
+velikostí komponent je tedy triviální. Mezi libovolnými dvěma stránkami existuje cesta.
+
+\subsection*{Vizualizace se zvýrazněním hubů (2a-vi)}
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/gephi_huby.png}
+  \caption{Vizualizace sítě v Gephi (rozložení OpenOrd). Velikost a barva vrcholu podle stupně, popisky u 10 vrcholů s nejvyšším stupněm. Leo Messi a UEFA Champions League leží těsně u Ronalda a John Doomsday Howard MMA u UFC.}
+\end{figure}
+
+Síť tvoří jeden celek bez oddělených ostrovů. Každý hub je středem shluku menších
+stránek svého sportu, síť tedy drží pohromadě hlavně přes několik desítek nejpropojenějších
+stránek.
+
+
+
+\FloatBarrier
+\section*{Komunitní struktura (2b)}
+Použil jsem dva algoritmy založené na různých principech: Louvain a Label propagation.
+
+
+Kvalitu rozdělení měří modularita $Q$: podíl hran uvnitř komunit minus očekávaný podíl v náhodné síti se
+stejnými stupni.
+
+\subsection*{Počet komunit, velikosti a modularita (2b-i)}
+\begin{table}[H]
+  \centering
+  \caption{Výsledky detekce komunit.}
+  \begin{tabular}{lrr}
+    \toprule
+    \textbf{vlastnost} & \textbf{Louvain} & \textbf{Label propagation} \\
+    \midrule
+    počet komunit & 29 & 461 \\
+    průměrná velikost & 478,1 & 30,1 \\
+    minimální velikost & 10 & 2 \\
+    maximální velikost & 1~961 & 2~596 \\
+    modularita Q & 0,715 & 0,649 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Oba algoritmy našly výraznou komunitní strukturu: modularita 0,65–0,72 je vysoko nad hranicí 0,3, od které se struktura obvykle považuje za výraznou. Louvain dělí síť na 29 komunit o průměrně 478 vrcholech. Label propagation modularitu přímo neoptimalizuje, proto je Q nižší a vzniká jedna obří komunita (2~596 vrcholů) a stovky malých skupin (průměrně 30 vrcholů).
+
+\subsection*{Distribuce velikostí komunit a jejich obsah (2b-ii)}
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=0.6\linewidth]{figures/distribuce_komunit.png}
+  \caption{Distribuce velikostí komunit jako doplňková kumulativní distribuce (CCDF): podíl komunit s velikostí alespoň $s$, log-log měřítko.}
+\end{figure}
+
+Louvain má několik velkých komunit (1~000--2~000 stránek) odpovídajících hlavním sportům
+a dvě desítky menších (10--400) pro národní nebo specializované skupiny. Label propagation
+vytvoří jednu obří komunitu (2~596 stránek, mezinárodní fotbal) a stovky skupin o 2--10
+stránkách.
+
+{\footnotesize\linespread{1}\selectfont
+\begin{longtable}{>{\raggedleft}p{0.4cm}>{\raggedright}p{3.9cm}>{\raggedleft}p{1.1cm}>{\raggedright\arraybackslash}p{6.3cm}}
+  \caption{Komunity Louvain: velikost, tři stránky s nejvyšším stupněm a téma přiřazené ručně podle nich.}\\
+  \toprule
+  \textbf{č.} & \textbf{téma} & \textbf{velikost} & \textbf{nejvýznamnější stránky} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{č.} & \textbf{téma} & \textbf{velikost} & \textbf{nejvýznamnější stránky} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endlastfoot
+    0 & Mezinárodní fotbal & 1~961 & Cristiano Ronaldo, UEFA Champions League, Leo Messi \\
+    1 & Olympijské a paralympijské týmy, zimní sporty & 1~648 & Paralympic Games, Team Deutschland, Marcel Hirscher \\
+    2 & Profi ligy USA (NBA, NFL) & 1~208 & NBA, NFL, LeBron James \\
+    3 & Adrenalinové sporty (Monster Energy, surf, moto) & 1~116 & Martyn Ashton, Monster Energy, World Surf League \\
+    4 & Univerzitní sport USA (NCAA) & 994 & NCAA Volleyball, NCAA March Madness, NCAA Women's Basketball \\
+    5 & Bojové sporty (UFC, box) & 866 & UFC, John Doomsday Howard MMA, Floyd Mayweather \\
+    6 & Motorsport (NASCAR, F1, rallye) & 744 & NASCAR, Taylor Martin Racing, Ken Block \\
+    7 & Team USA, tenis, atletika & 727 & Team USA, ATP World Tour, Roger Federer \\
+    8 & Německý a ženský fotbal & 612 & DFB-Team (Die Mannschaft), FIFA Women's World Cup, DFB-Frauen \\
+    9 & Baseball (MLB) & 463 & MLB, Nashville Sounds, Kingsley Coman \\
+    10 & Brazílie a házená & 420 & Time Brasil, DKB Handball-Bundesliga, Guga Kuerten \\
+    11 & Kriket & 420 & Afghanistan Cricket Board, England Cricket, Aaron Finch \\
+    12 & Ragby & 413 & Rugby World Cup, All Blacks, Manu Samoa \\
+    13 & Fotbal v USA (MLS) & 399 & U.S. Soccer, Major League Soccer (MLS), Carli Lloyd \\
+    14 & Lední hokej (NHL) & 371 & NHL, Boston Bruins, LA Kings \\
+    15 & Francouzský fotbal & 262 & Équipe de France de Football, Ligue 1 Conforama, PSG - Paris Saint-Germain \\
+    16 & Golf & 173 & PGA TOUR, Rory McIlroy, European Tour \\
+    17 & Polský sport & 160 & Robert Lewandowski, ISU Speed Skating, Marcin Gortat \\
+    18 & Mexický fotbal (a evropský volejbal) & 158 & CEV - European Volleyball, LIGA Bancomer MX, Selección Nacional de México \\
+    19 & Univerzitní sport Pac-12 & 154 & Pac-12 Conference, Arizona State Sun Devils, Cal Bears \\
+    20 & Indický fotbal & 143 & ISL- Indian Super League, Indian Football Team, Jayesh Rane \\
+    21 & Wrestling (WWE), krasobruslení & 141 & WWE Middle East \& Africa, WWE.es: La web oficial del Pressing Catch en España, ISU Figure Skating \\
+    22 & Britské jezdectví a pozemní hokej & 89 & Team GB, US Equestrian, Equestrian Team GBR \\
+    23 & Japonský basketbal (B.League) & 69 & Nishinomiya Storks, CHIBA JETS, Tom Sykes 66 \\
+    24 & Německý basketbal & 62 & easyCredit Basketball Bundesliga, Brose Bamberg, ALBA BERLIN \\
+    25 & University of Michigan & 38 & Michigan Football, Michigan Wrestling, Jarrett Jack \\
+    26 & P\&G Careers (převážně nesportovní) & 33 & P\&G Careers, BILD FC Bayern, Lakeland Magic \\
+    27 & E-sport & 12 & Team Razer, TACO, TheLittleOne \\
+    28 & US Army Corps of Engineers (nesportovní) & 10 & U.S. Army Corps of Engineers, Franklin Falls Dam, U.S. Army Corps of Engineers \\
+\end{longtable}}
+
+Komunity Louvain  odpovídají kombinaci sportu a země: vedle velkých
+sportovních komunit jsou zde národní (německý, francouzský či indický fotbal, japonský
+basketbal). Dvě malé komunity jsou mimo sport (kariérní stránky P\&G, přehrady US Army
+Corps of Engineers), jde o šum v původních datech.
+
+Huby z části 2a patří do různých komunit (NBA do profi lig USA, Ronaldo do mezinárodního
+fotbalu, UFC do bojových sportů), každá velká komunita má tedy vlastní centrum.
+
+
+
+\subsection*{Vizualizace podle komunitní struktury (2b-iii)}
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/gephi_komunity_louvain.png}
+  \caption{Komunity Louvain v Gephi (rozložení OpenOrd). Barevně 12 největších komunit (popisek = číslo a téma komunity), ostatní šedě.}
+\end{figure}
+
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\linewidth]{figures/gephi_komunity_lpa.png}
+  \caption{Komunity label propagation ve stejném rozložení. Barevně 12 největších komunit (popisek = číslo komunity a stránka s nejvyšším stupněm), ostatní šedě.}
+\end{figure}
+
+Největší komunity Louvain tvoří v rozložení samostatné oblasti a příbuzné komunity leží
+vedle sebe (mezinárodní a německý fotbal, olympijské týmy a adrenalinové sporty).
+Label propagation najde stejné jádro fotbalu, ale americké ligy rozdělí na NFL a NBA
+a olympijskou komunitu rozdrobí na desítky malých skupin.
+
+
+
+\FloatBarrier
+\section*{Závěr}
+
+Síť 13~866 ověřených sportovních stránek Facebooku je řídká (hustota 0,0009)
+a souvislá. Většina stránek má jen několik vazeb, síť ale drží pohromadě
+několik desítek hubů, jako jsou NBA, UFC nebo Cristiano Ronaldo. Shlukovací koeficient
+(0,28) je mnohem vyšší než hustota a s rostoucím stupněm klesá, malé husté skupiny
+stránek jsou tedy propojené přes huby. Komunitní struktura je výrazná
+($Q = 0{,}715$ pro Louvain, $0{,}649$ pro label propagation). Komunity Louvain odpovídají
+sportům a zemím a každá velká komunita má vlastní hub, label propagation dělí síť jemněji.

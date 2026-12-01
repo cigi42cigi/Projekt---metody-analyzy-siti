@@ -1,0 +1,12 @@
+# Prostředí pro notebook analyza.ipynb a generátor zprávy zprava/build_report.py (testováno s Python 3.15)
+networkx==3.7
+numpy==2.5.4
+pandas==3.0.6
+scipy==1.18.1
+matplotlib==3.11.2
+pillow==13.0.0
+ipykernel==7.4.0
+# jen pro zprávu (DOCX -> PDF převádí LibreOffice) a spuštění notebooku z příkazové řádky
+python-docx==1.2.0
+nbclient==0.11.0
+nbformat==5.11.1
